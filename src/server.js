@@ -3,10 +3,13 @@ import { ENV } from "./config/env.js";
 import { db } from "./config/db.js";
 import { favoritesTable } from "./db/schema.js";
 import { eq, and } from "drizzle-orm";
+import job from "./config/cron.js";
 
 
 const app = express();
 const PORT = ENV.PORT || 5001;
+
+if (ENV.NODE_ENV === "production") job.start(); // Start the cron job to keep the API active
 
 app.use(express.json()); // ✅ REQUIRED
 app.use(express.urlencoded({ extended: true }));
@@ -18,7 +21,7 @@ app.get("/api/health", (req, res) => {
 app.post("/api/favorites", async (req, res) => {
   try {
     console.log("BODY:", req.body);
-
+    
     const { userId, recipeId, title, image, cookTime, servings } = req.body || {};
 
     if (!userId || !recipeId || !title) {
